@@ -1,12 +1,11 @@
 import { ProfileUI } from '@ui-pages';
 import { type SyntheticEvent, useEffect, useState } from 'react';
 
+import { selectUser } from '@services/selectors/userSelectors';
+import { useSelector } from '@services/store';
+
 export const Profile = (): React.JSX.Element => {
-  /** TODO: Взять переменную из стора */
-  const user = {
-    name: '',
-    email: '',
-  };
+  const user = useSelector(selectUser) ?? { name: '', email: '' };
 
   const [formValue, setFormValue] = useState({
     name: user.name,
