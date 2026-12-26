@@ -1,4 +1,10 @@
-import { getUserApi, loginUserApi, logoutApi, registerUserApi } from '@api';
+import {
+  getUserApi,
+  loginUserApi,
+  logoutApi,
+  registerUserApi,
+  updateUserApi,
+} from '@api';
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 
 import { deleteCookie, getCookie, setCookie } from '@utils/cookie';
@@ -78,6 +84,19 @@ export const checkUserAuth = createAsyncThunk(
   }
 );
 
+export const updateUser = createAsyncThunk(
+  'user/updateUser',
+  async (data: Partial<TRegisterData>) => {
+    const response = await updateUserApi(data);
+
+    if (!response.success) {
+      throw new Error('Не удалось обновить данные пользователя');
+    }
+
+    return response.user;
+  }
+);
+
 const userSlice = createSlice({
   name: 'user',
   initialState,
@@ -120,6 +139,15 @@ const userSlice = createSlice({
       })
       .addCase(logoutUser.fulfilled, (state) => {
         state.user = null;
+      })
+      .addCase(updateUser.pending, (state) => {
+        state.error = null;
+      })
+      .addCase(updateUser.fulfilled, (state, action) => {
+        state.user = action.payload;
+      })
+      .addCase(updateUser.rejected, (state, action) => {
+        state.error = action.error;
       });
   },
 });
