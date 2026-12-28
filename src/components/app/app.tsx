@@ -18,7 +18,7 @@ import {
 } from '@pages';
 import { Preloader } from '@ui';
 import { useEffect } from 'react';
-import { Route, Routes, useNavigate } from 'react-router-dom';
+import { Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import {
   selectIngredients,
@@ -29,7 +29,7 @@ import { fetchIngredients } from '@services/slices/ingredientsSlice';
 import { checkUserAuth } from '@services/slices/userSlice';
 import { useDispatch, useSelector } from '@services/store';
 
-import type { AppContentProps } from './type';
+import type { AppContentProps, TLocationState, TOrderModalProps } from './type';
 
 import '../../index.css';
 
@@ -89,92 +89,124 @@ const AppContent = ({
   return <RouteComponent />;
 };
 
+const OrderModal = ({ onClose }: TOrderModalProps): React.JSX.Element => {
+  const { number = '' } = useParams();
+
+  return (
+    <Modal title={`#${number.padStart(6, '0')}`} onClose={onClose}>
+      <OrderInfo />
+    </Modal>
+  );
+};
+
 const RouteComponent = (): React.JSX.Element => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const background = (location.state as TLocationState | null)?.background;
 
   const handleModalClose = (): void => {
     void navigate(-1);
   };
 
   return (
-    <Routes>
-      <Route path="/" element={<ConstructorPage />} />
-      <Route path="/feed" element={<Feed />} />
-      <Route
-        path="/feed/:number"
-        element={
-          <Modal title="" onClose={handleModalClose}>
-            <OrderInfo />
-          </Modal>
-        }
-      />
-      <Route
-        path="/login"
-        element={
-          <ProtectedRoute onlyUnAuth>
-            <Login />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/register"
-        element={
-          <ProtectedRoute onlyUnAuth>
-            <Register />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/forgot-password"
-        element={
-          <ProtectedRoute onlyUnAuth>
-            <ForgotPassword />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/reset-password"
-        element={
-          <ProtectedRoute onlyUnAuth>
-            <ResetPassword />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/profile"
-        element={
-          <ProtectedRoute>
-            <Profile />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/profile/orders"
-        element={
-          <ProtectedRoute>
-            <ProfileOrders />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/profile/orders/:number"
-        element={
-          <ProtectedRoute>
-            <Modal title="" onClose={handleModalClose}>
+    <>
+      <Routes location={background ?? location}>
+        <Route path="/" element={<ConstructorPage />} />
+        <Route path="/feed" element={<Feed />} />
+        <Route path="/feed/:number" element={<OrderInfo />} />
+        <Route
+          path="/login"
+          element={
+            <ProtectedRoute onlyUnAuth>
+              <Login />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/register"
+          element={
+            <ProtectedRoute onlyUnAuth>
+              <Register />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/forgot-password"
+          element={
+            <ProtectedRoute onlyUnAuth>
+              <ForgotPassword />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/reset-password"
+          element={
+            <ProtectedRoute onlyUnAuth>
+              <ResetPassword />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile/orders"
+          element={
+            <ProtectedRoute>
+              <ProfileOrders />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile/orders/:number"
+          element={
+            <ProtectedRoute>
               <OrderInfo />
-            </Modal>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/ingredients/:id"
-        element={
-          <Modal title="Детали ингредиента" onClose={handleModalClose}>
-            <IngredientDetails />
-          </Modal>
-        }
-      />
-      <Route path="*" element={<NotFound404 />} />
-    </Routes>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/ingredients/:id"
+          element={
+            <div className={styles.detailPageWrap}>
+              <p className={`text text_type_main-large ${styles.detailHeader}`}>
+                Детали ингредиента
+              </p>
+              <IngredientDetails />
+            </div>
+          }
+        />
+        <Route path="*" element={<NotFound404 />} />
+      </Routes>
+      {background && (
+        <Routes>
+          <Route
+            path="/feed/:number"
+            element={<OrderModal onClose={handleModalClose} />}
+          />
+          <Route
+            path="/profile/orders/:number"
+            element={
+              <ProtectedRoute>
+                <OrderModal onClose={handleModalClose} />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/ingredients/:id"
+            element={
+              <Modal title="Детали ингредиента" onClose={handleModalClose}>
+                <IngredientDetails />
+              </Modal>
+            }
+          />
+        </Routes>
+      )}
+    </>
   );
 };

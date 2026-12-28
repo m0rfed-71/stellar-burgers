@@ -11,10 +11,18 @@ import styles from './order-info.module.css';
 
 export const OrderInfoUI = memo(function OrderInfoUI({
   orderInfo,
+  showNumber = true,
 }: OrderInfoUIProps): React.JSX.Element {
   return (
     <div className={styles.wrap}>
-      <h3 className={`text text_type_main-medium  pb-3 pt-10 ${styles.header}`}>
+      {showNumber && (
+        <p className="text text_type_digits-default mt-10">
+          #{String(orderInfo.number).padStart(6, '0')}
+        </p>
+      )}
+      <h3
+        className={`text text_type_main-medium pb-3 ${showNumber ? 'pt-4' : 'pt-10'} ${styles.header}`}
+      >
         {orderInfo.name}
       </h3>
       <OrderStatus status={orderInfo.status} />

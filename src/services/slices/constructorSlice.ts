@@ -40,12 +40,28 @@ const constructorSlice = createSlice({
         (ingredient) => ingredient.id !== action.payload
       );
     },
+    moveIngredient: (
+      state,
+      action: PayloadAction<{ index: number; direction: 'up' | 'down' }>
+    ) => {
+      const { index, direction } = action.payload;
+      const nextIndex = direction === 'up' ? index - 1 : index + 1;
+
+      if (nextIndex < 0 || nextIndex >= state.ingredients.length) {
+        return;
+      }
+
+      [state.ingredients[index], state.ingredients[nextIndex]] = [
+        state.ingredients[nextIndex],
+        state.ingredients[index],
+      ];
+    },
   },
   extraReducers: (builder) => {
     builder.addCase(createOrder.fulfilled, () => initialState);
   },
 });
 
-export const { addIngredient, clearConstructor, removeIngredient } =
+export const { addIngredient, clearConstructor, moveIngredient, removeIngredient } =
   constructorSlice.actions;
 export const constructorReducer = constructorSlice.reducer;
